@@ -9,7 +9,7 @@ spec:
       restartPolicy: OnFailure
       containers:
         - name: init
-          image: iust-finance:1.0.0
+          image: finance-kafka:1.0.0
           imagePullPolicy: IfNotPresent
           args: ["src/init.js"]
           envFrom:
@@ -42,7 +42,7 @@ spec:
       terminationGracePeriodSeconds: 35
       containers:
         - name: analytics
-          image: iust-finance:1.0.0
+          image: finance-kafka:1.0.0
           imagePullPolicy: IfNotPresent
           args: ["src/consumer.js","analytics"]
           envFrom:
@@ -80,7 +80,7 @@ spec:
       terminationGracePeriodSeconds: 35
       containers:
         - name: fraud
-          image: iust-finance:1.0.0
+          image: finance-kafka:1.0.0
           imagePullPolicy: IfNotPresent
           args: ["src/consumer.js","fraud"]
           envFrom:
@@ -118,7 +118,7 @@ spec:
       terminationGracePeriodSeconds: 35
       containers:
         - name: producer
-          image: iust-finance:1.0.0
+          image: finance-kafka:1.0.0
           imagePullPolicy: IfNotPresent
           args: ["src/producer.js"]
           envFrom:

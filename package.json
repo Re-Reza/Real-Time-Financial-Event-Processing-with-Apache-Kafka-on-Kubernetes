@@ -1,5 +1,5 @@
 {
-  "name": "iust-financial-events",
+  "name": "financial-kafka-events",
   "version": "1.0.0",
   "private": true,
   "description": "Assignment 4 – Kafka financial projections",
