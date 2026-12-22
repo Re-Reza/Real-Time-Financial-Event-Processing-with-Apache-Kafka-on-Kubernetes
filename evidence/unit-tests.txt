@@ -1,0 +1,27 @@
+✔ fingerprint ignores JSON field order but captures amount (2.694541ms)
+✔ bad syntax, tombstones and key mismatch (0.553724ms)
+✔ reject {"amount":-1} (0.327664ms)
+✔ reject {"amount":0} (0.293352ms)
+✔ reject {"amount":1.75} (0.284689ms)
+✔ reject {"amount":9007199254740992} (0.132951ms)
+✔ reject {"type":"payment"} (0.117537ms)
+✔ reject {"currency":"USD"} (0.11949ms)
+✔ reject {"sequence":0} (0.153762ms)
+✔ reject {"occurred_at":"yesterday"} (0.272421ms)
+✔ reject {"event_id":""} (0.156125ms)
+✔ reject {"account_id":23} (0.158769ms)
+✔ reject {"extra":1} (0.230949ms)
+✔ commit only after persistence, preserve 64-bit offset (2.673379ms)
+✔ recover on third try (0.585212ms)
+✔ no commit and no DLQ on database outage (0.666865ms)
+✔ poison record isolated before commit (0.295195ms)
+✔ DLQ outage leaves source offset unchanged (0.29188ms)
+✔ crash between DB commit and offset commit replays safely with idempotent store (0.409316ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 241.96312

@@ -1,0 +1,11 @@
+ConfigMap broker-start-4h9hk24g6g None 1.34
+ConfigMap settings None 1.34
+Service kafka None 1.34
+Service postgres None 1.34
+Service producer {'phase': 'app'} 1.34
+Deployment analytics {'phase': 'app'} 1.34
+Deployment fraud {'phase': 'app'} 1.34
+Deployment producer {'phase': 'app'} 1.34
+StatefulSet kafka None 1.34
+StatefulSet postgres None 1.34
+Job bootstrap None 1.34

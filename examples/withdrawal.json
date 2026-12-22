@@ -1,0 +1,9 @@
+{
+  "event_id":"demo-002",
+  "account_id":"A0300",
+  "type":"withdrawal",
+  "amount":12000000,
+  "currency":"IRR",
+  "occurred_at":"2026-12-01T10:01:00.000Z",
+  "sequence":2
+}

@@ -1,0 +1,15 @@
+PASS repair, duplicate, validation and examples [
+  {
+    account_id: 'A0300',
+    deposits: '25000000',
+    withdrawals: '12000000',
+    event_count: '2'
+  }
+] [ { flagged: false }, { flagged: true } ] [
+  {
+    account_id: 'r20261212212647-27960-5-a1',
+    deposits: '1500',
+    withdrawals: '1002',
+    event_count: '2'
+  }
+]

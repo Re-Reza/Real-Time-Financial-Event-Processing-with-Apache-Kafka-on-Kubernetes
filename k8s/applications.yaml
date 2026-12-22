@@ -1,0 +1,141 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: bootstrap
+spec:
+  backoffLimit: 10
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: init
+          image: iust-finance:1.0.0
+          imagePullPolicy: IfNotPresent
+          args: ["src/init.js"]
+          envFrom:
+            - configMapRef: {name: settings}
+            - secretRef: {name: db-auth}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: producer
+  labels: {phase: app}
+spec:
+  selector: {app: producer}
+  ports:
+    - {port: 3000, targetPort: 3000, name: http}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analytics
+  labels: {phase: app}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: analytics}
+  template:
+    metadata:
+      labels: {app: analytics}
+    spec:
+      terminationGracePeriodSeconds: 35
+      containers:
+        - name: analytics
+          image: iust-finance:1.0.0
+          imagePullPolicy: IfNotPresent
+          args: ["src/consumer.js","analytics"]
+          envFrom:
+            - configMapRef: {name: settings}
+            - secretRef: {name: db-auth}
+          ports:
+            - {name: health, containerPort: 3000}
+          resources:
+            requests: {cpu: 75m, memory: 96Mi}
+            limits: {memory: 384Mi}
+          startupProbe:
+            httpGet: {path: /live, port: health}
+            periodSeconds: 5
+            failureThreshold: 40
+          readinessProbe:
+            httpGet: {path: /ready, port: health}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /live, port: health}
+            periodSeconds: 10
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fraud
+  labels: {phase: app}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: fraud}
+  template:
+    metadata:
+      labels: {app: fraud}
+    spec:
+      terminationGracePeriodSeconds: 35
+      containers:
+        - name: fraud
+          image: iust-finance:1.0.0
+          imagePullPolicy: IfNotPresent
+          args: ["src/consumer.js","fraud"]
+          envFrom:
+            - configMapRef: {name: settings}
+            - secretRef: {name: db-auth}
+          ports:
+            - {name: health, containerPort: 3000}
+          resources:
+            requests: {cpu: 75m, memory: 96Mi}
+            limits: {memory: 384Mi}
+          startupProbe:
+            httpGet: {path: /live, port: health}
+            periodSeconds: 5
+            failureThreshold: 40
+          readinessProbe:
+            httpGet: {path: /ready, port: health}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /live, port: health}
+            periodSeconds: 10
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: producer
+  labels: {phase: app}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: producer}
+  template:
+    metadata:
+      labels: {app: producer}
+    spec:
+      terminationGracePeriodSeconds: 35
+      containers:
+        - name: producer
+          image: iust-finance:1.0.0
+          imagePullPolicy: IfNotPresent
+          args: ["src/producer.js"]
+          envFrom:
+            - configMapRef: {name: settings}
+            - secretRef: {name: db-auth}
+          ports:
+            - {name: health, containerPort: 3000}
+          resources:
+            requests: {cpu: 75m, memory: 96Mi}
+            limits: {memory: 384Mi}
+          startupProbe:
+            httpGet: {path: /live, port: health}
+            periodSeconds: 5
+            failureThreshold: 40
+          readinessProbe:
+            httpGet: {path: /ready, port: health}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /live, port: health}
+            periodSeconds: 10
