@@ -1,0 +1,100 @@
+minikube start -p finance --driver=docker --cpus=4 --memory=8192 --disk-size=30g
+
+minikube status -p finance
+kubectl -n finance get deployments,statefulsets
+kubectl -n finance get pods,svc,pvc
+
+part 2:
+kubectl -n finance port-forward service/producer 3000:3000
+
+curl -i http://127.0.0.1:3000/events \
+  -H 'Content-Type: application/json' \
+  --data-binary @examples/deposit.json
+
+curl -i http://127.0.0.1:3000/events \
+  -H 'Content-Type: application/json' \
+  --data-binary @examples/withdrawal.json
+
+kubectl -n finance logs -l app=analytics \
+--all-containers=true --prefix=true --tail=0 -f
+
+kubectl -n finance logs -l app=fraud \
+--all-containers=true --prefix=true --tail=0 -f
+
+kubectl -n finance exec postgres-0 -- psql -U finance -d finance -c "SELECT *, deposits-withdrawals AS net FROM account_totals WHERE account_id='A0300';"
+
+kubectl -n finance exec postgres-0 -- psql -U finance -d finance -c "SELECT * FROM fraud_results WHERE account_id='A0300';"
+
+part3:
+
+kubectl -n finance exec kafka-0 -- /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic financial.events.v1
+
+kubectl -n finance exec kafka-0 -- /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group analytics-v1 --members --verbose
+
+kubectl -n finance exec kafka-0 -- /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group fraud-v1 --members --verbose
+
+kubectl -n finance exec kafka-0 -- \
+/opt/kafka/bin/kafka-console-consumer.sh \
+--bootstrap-server localhost:9092 \
+--topic financial.events.v1 \
+--from-beginning \
+--max-messages 30 \
+--property print.key=true \
+--property print.partition=true \
+--property print.offset=true \
+--property print.value=false
+
+scripts/experiments.sh 1
+
+scripts/experiments.sh 4
+
+part 4: 
+
+kubectl -n finance get pods -l app=analytics -w
+
+scripts/experiments.sh 2
+
+kubectl -n finance port-forward service/producer 3000:3000
+for i in 1 2 3; do
+  curl -i http://127.0.0.1:3000/events \
+    -H 'Content-Type: application/json' \
+    --data-binary @examples/deposit.json
+  echo
+done
+kubectl -n finance exec postgres-0 -- \
+  psql -U finance -d finance -c \
+  "SELECT * FROM account_totals WHERE account_id='A0300';"
+
+scripts/experiments.sh 3
+
+scripts/experiments.sh 5
+
+kubectl -n finance exec postgres-0 -- psql -U finance -d finance -c "SELECT * FROM quarantine ORDER BY created_at DESC LIMIT 2;"
+
+kubectl -n finance exec kafka-0 -- \
+  /opt/kafka/bin/kafka-consumer-groups.sh \
+  --bootstrap-server localhost:9092 \
+  --describe --group analytics-v1
+
+kubectl -n finance get pods -l app=analytics -w
+
+kubectl -n finance logs -l app=analytics \
+  --all-containers=true --prefix=true --tail=0 -f
+
+scripts/experiments.sh 6
+
+part 5:
+kubectl -n finance get pods -w
+
+watch -n 2 'kubectl -n finance exec kafka-0 -- \
+/opt/kafka/bin/kafka-topics.sh \
+--bootstrap-server localhost:9092 \
+--describe --topic financial.events.v1'
+
+kubectl -n finance logs -l app=analytics \
+  --all-containers=true --prefix=true --tail=0 -f
+
+scripts/experiments.sh bonus
+
+
+

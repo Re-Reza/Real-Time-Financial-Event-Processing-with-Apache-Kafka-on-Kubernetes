@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 profile=${PROFILE:-finance}
-image=${IMAGE:finance-kafka:1.0.0}
+image="${IMAGE:-finance-kafka:1.0.0}"
 [[ "$image" =~ ^[A-Za-z0-9._:/@-]+$ ]] || { echo 'Invalid image'; exit 2; }
 context=$(kubectl config current-context)
 [[ $context == "$profile" ]] || { echo "Expected context $profile, found $context"; exit 2; }
